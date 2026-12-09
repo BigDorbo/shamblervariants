@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Reflection;
+using HarmonyLib;
 using RimWorld;
 using Verse;
 
@@ -9,7 +11,8 @@ namespace ShamblerVariants
     public static class SVXenotypeInjector
     {
         private const float UnlistedWeight = 0.5f;
-        private static readonly FieldInfo chancesField = SVReflect.Field(typeof(XenotypeSet), "xenotypeChances");
+        private static readonly FieldInfo chancesField = AccessTools.Field(typeof(XenotypeSet), "xenotypeChances")
+            ?? throw new MissingFieldException(typeof(XenotypeSet).FullName, "xenotypeChances");
         private static readonly Dictionary<PawnKindDef, List<XenotypeChance>> listed = new Dictionary<PawnKindDef, List<XenotypeChance>>();
 
         static SVXenotypeInjector()
@@ -27,7 +30,7 @@ namespace ShamblerVariants
             for (int i = 0; i < kinds.Count; i++)
             {
                 PawnKindDef kind = kinds[i];
-                if (!SVShamblerMutant.Marks(kind.mutant))
+                if (!SVVariantKit.Marks(kind.mutant))
                 {
                     continue;
                 }

@@ -10,10 +10,11 @@ namespace ShamblerVariants
     {
         public static void Postfix(Pawn pawn, ref Color __result)
         {
-            MutantDef def = SVShamblerMutant.OurDef(pawn);
-            if (def != null && def.skinColorOverride != null && pawn.mutant.HasTurned)
+            MutantDef def = SVVariantKit.OurDef(pawn);
+            Color tint;
+            if (def != null && pawn.mutant.HasTurned && SVVariantKit.TryGetTint(def, out tint))
             {
-                __result = MutantUtility.GetShamblerColor(def.skinColorOverride.Value);
+                __result = tint;
             }
         }
     }

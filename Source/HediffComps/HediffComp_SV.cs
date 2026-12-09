@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Verse;
 
 namespace ShamblerVariants
@@ -9,9 +10,10 @@ namespace ShamblerVariants
             get { return (T)props; }
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected static bool Ours(Pawn p)
         {
-            return p.Spawned && SVShamblerMutant.OurDef(p) != null;
+            return p.Spawned && SVVariantKit.OurDef(p) != null;
         }
     }
 }

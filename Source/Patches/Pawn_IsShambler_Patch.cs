@@ -10,7 +10,7 @@ namespace ShamblerVariants
         {
             if (!__result)
             {
-                __result = SVShamblerMutant.OurDef(__instance) != null;
+                __result = SVVariantKit.OurDef(__instance) != null;
             }
         }
     }

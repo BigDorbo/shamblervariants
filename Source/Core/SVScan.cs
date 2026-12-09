@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -21,15 +22,11 @@ namespace ShamblerVariants
             return NearestHostile(p, radius) != null;
         }
 
-        public static bool Closer(IntVec3 a, IntVec3 b, ref float bestDistSquared)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static bool Within(IntVec3 a, IntVec3 b, float limitSquared, out float distSquared)
         {
-            float d = (a - b).LengthHorizontalSquared;
-            if (d < bestDistSquared)
-            {
-                bestDistSquared = d;
-                return true;
-            }
-            return false;
+            distSquared = (a - b).LengthHorizontalSquared;
+            return distSquared < limitSquared;
         }
 
         public static Pawn NearestHostile(Pawn p, float radius, HediffDef skip = null)
@@ -39,19 +36,18 @@ namespace ShamblerVariants
             {
                 return null;
             }
+            IntVec3 at = p.Position;
             Pawn best = null;
             float bestDist = radius * radius;
+            float d;
             foreach (IAttackTarget target in map.attackTargetsCache.TargetsHostileToFaction(p.Faction))
             {
                 Pawn other = target.Thing as Pawn;
-                if (other == null || other == p || other.Downed
-                    || !ValidVariantTarget(other) || !other.HostileTo(p)
-                    || (skip != null && other.health.hediffSet.HasHediff(skip, false)))
+                if (other != null && other != p && Within(other.Position, at, bestDist, out d)
+                    && !other.Downed && ValidVariantTarget(other) && other.HostileTo(p)
+                    && (skip == null || !other.health.hediffSet.HasHediff(skip, false)))
                 {
-                    continue;
-                }
-                if (Closer(other.Position, p.Position, ref bestDist))
-                {
+                    bestDist = d;
                     best = other;
                 }
             }

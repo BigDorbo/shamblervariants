@@ -37,10 +37,9 @@ namespace ShamblerVariants
             List<Hediff> hediffs = p.health.hediffSet.hediffs;
             for (int i = 0; i < hediffs.Count; i++)
             {
-                HediffComp_SVPrimed comp = hediffs[i].TryGetComp<HediffComp_SVPrimed>();
-                if (comp != null)
+                if (SVVariantKit.Primes(hediffs[i].def))
                 {
-                    return comp;
+                    return hediffs[i].TryGetComp<HediffComp_SVPrimed>();
                 }
             }
             return null;

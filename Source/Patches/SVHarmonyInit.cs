@@ -1,5 +1,4 @@
 using HarmonyLib;
-using RimWorld;
 using Verse;
 
 namespace ShamblerVariants
@@ -9,7 +8,7 @@ namespace ShamblerVariants
     {
         static SVHarmonyInit()
         {
-            new Harmony("dorbo.shamblervariants").PatchAll();
+            new Harmony("dorbo.shamblervariants").PatchAll(typeof(SVHarmonyInit).Assembly);
         }
     }
 }

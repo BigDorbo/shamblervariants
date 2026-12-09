@@ -39,14 +39,17 @@ namespace ShamblerVariants
         private IntVec3 KnotCell(Pawn caster, Pawn v, Map map)
         {
             IntVec3 victimCell = v.Position;
+            IntVec3 casterCell = caster.Position;
             int cells = GenRadial.NumCellsInRadius(Props.knotPlacementRadius);
             IntVec3 best = victimCell;
             float bestDist = float.MaxValue;
+            float d;
             for (int i = 0; i < cells; i++)
             {
                 IntVec3 cell = victimCell + GenRadial.RadialPattern[i];
-                if (cell.InBounds(map) && cell.Standable(map) && SVScan.Closer(cell, caster.Position, ref bestDist))
+                if (SVScan.Within(cell, casterCell, bestDist, out d) && cell.InBounds(map) && cell.Standable(map))
                 {
+                    bestDist = d;
                     best = cell;
                 }
             }

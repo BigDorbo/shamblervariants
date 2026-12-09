@@ -9,19 +9,11 @@ namespace ShamblerVariants
     {
         public static void Postfix(Pawn pawn, ref float __result)
         {
-            if (__result < 1f || pawn.mutant == null)
+            Pawn_MutantTracker mutant = pawn.mutant;
+            float alpha;
+            if (__result >= 1f && mutant != null && SVVariantKit.TryGetAlpha(mutant.Def, out alpha))
             {
-                return;
-            }
-            MutantDef def = pawn.mutant.Def;
-            if (def == null)
-            {
-                return;
-            }
-            SVMutantSkin ext = def.GetModExtension<SVMutantSkin>();
-            if (ext != null && ext.alpha < 1f)
-            {
-                __result = ext.alpha;
+                __result = alpha;
             }
         }
     }

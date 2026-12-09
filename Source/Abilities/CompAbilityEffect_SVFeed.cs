@@ -16,7 +16,13 @@ namespace ShamblerVariants
                 return;
             }
             wasWarming = warming;
-            parent.pawn.Drawer.renderer.SetAllGraphicsDirty();
+            Pawn p = parent.pawn;
+            PawnRenderTree tree = p.Drawer.renderer.renderTree;
+            if (tree.Resolved)
+            {
+                tree.rootNode.requestRecache = true;
+            }
+            GlobalTextureAtlasManager.TryMarkPawnFrameSetDirty(p);
         }
 
         protected override bool ReadyFor(LocalTargetInfo target)

@@ -12,31 +12,40 @@ namespace ShamblerVariants
     public static class Hediff_Shambler_PostMake_Patch
     {
         private static readonly Type foreignGene = GenTypes.GetTypeInAnyAssembly("VEF.Genes.Gene_Shambler", null);
-        private static readonly List<Gene> strip = new List<Gene>();
+
+        public static bool Prepare()
+        {
+            return foreignGene != null;
+        }
 
         public static void Postfix(Hediff_Shambler __instance)
         {
-            if (foreignGene == null)
-            {
-                return;
-            }
             Pawn pawn = __instance.pawn;
-            if (pawn.genes == null || pawn.mutant.Def.GetModExtension<SVShamblerMutant>() == null)
+            Pawn_GeneTracker tracker = pawn.genes;
+            if (tracker == null || !SVVariantKit.VariantOrRising(pawn))
             {
                 return;
             }
-            strip.Clear();
-            List<Gene> genes = pawn.genes.GenesListForReading;
+            List<Gene> genes = tracker.GenesListForReading;
+            List<Gene> strip = null;
             for (int i = 0; i < genes.Count; i++)
             {
                 if (genes[i].def.geneClass == foreignGene)
                 {
+                    if (strip == null)
+                    {
+                        strip = new List<Gene>();
+                    }
                     strip.Add(genes[i]);
                 }
             }
+            if (strip == null)
+            {
+                return;
+            }
             for (int i = 0; i < strip.Count; i++)
             {
-                pawn.genes.RemoveGene(strip[i]);
+                tracker.RemoveGene(strip[i]);
             }
         }
     }

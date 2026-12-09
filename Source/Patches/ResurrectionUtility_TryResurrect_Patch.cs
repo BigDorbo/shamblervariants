@@ -9,7 +9,7 @@ namespace ShamblerVariants
     {
         public static void Postfix(Pawn pawn, bool __result)
         {
-            if (__result && SVShamblerMutant.OurDef(pawn) == null)
+            if (__result && !SVVariantKit.VariantOrRising(pawn))
             {
                 SVVariantKit.Strip(pawn);
             }

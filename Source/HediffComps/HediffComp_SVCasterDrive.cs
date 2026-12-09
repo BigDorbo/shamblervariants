@@ -7,14 +7,32 @@ namespace ShamblerVariants
 {
     public class HediffComp_SVCasterDrive : HediffComp_SV<HediffCompProperties_SVCasterDrive>
     {
+        public override void CompPostPostAdd(DamageInfo? dinfo)
+        {
+            ListForCastBars();
+        }
+
+        public override void Notify_Spawned()
+        {
+            ListForCastBars();
+        }
+
+        private void ListForCastBars()
+        {
+            Pawn p = Pawn;
+            if (p.Spawned && SVVariantKit.VariantOrRising(p))
+            {
+                MapComponent_SVCastBars.Register(p);
+            }
+        }
+
         public override void CompPostTickInterval(ref float severityAdjustment, int delta)
         {
             Pawn p = Pawn;
-            if (!Ours(p) || p.Downed || !p.IsHashIntervalTick(Props.checkInterval, delta))
+            if (!p.IsHashIntervalTick(Props.checkInterval, delta) || !Ours(p) || p.Downed)
             {
                 return;
             }
-            MapComponent_SVCastBars.Register(p);
             if (p.CurJob != null && p.CurJob.ability != null)
             {
                 return;
@@ -71,16 +89,19 @@ namespace ShamblerVariants
         private static Thing FindDead(Pawn p, SVAbilityCast cast)
         {
             Map map = p.Map;
+            IntVec3 at = p.Position;
             Thing best = null;
             float bestDist = cast.searchRadius * cast.searchRadius;
+            float d;
             if (cast.targetCorpses)
             {
                 List<Thing> corpses = map.listerThings.ThingsInGroup(ThingRequestGroup.Corpse);
                 for (int i = 0; i < corpses.Count; i++)
                 {
-                    Corpse corpse = (Corpse)corpses[i];
-                    if (MutantUtility.CanResurrectAsShambler(corpse, true) && SVScan.Closer(corpse.Position, p.Position, ref bestDist))
+                    Thing corpse = corpses[i];
+                    if (SVScan.Within(corpse.Position, at, bestDist, out d) && MutantUtility.CanResurrectAsShambler((Corpse)corpse, true))
                     {
+                        bestDist = d;
                         best = corpse;
                     }
                 }
@@ -91,9 +112,10 @@ namespace ShamblerVariants
                 for (int i = 0; i < graves.Count; i++)
                 {
                     Building_Casket casket = (Building_Casket)graves[i];
-                    if (casket.HasAnyContents && MutantUtility.CanResurrectAsShambler(casket.ContainedThing as Corpse, true)
-                        && SVScan.Closer(casket.Position, p.Position, ref bestDist))
+                    if (SVScan.Within(casket.Position, at, bestDist, out d) && casket.HasAnyContents
+                        && MutantUtility.CanResurrectAsShambler(casket.ContainedThing as Corpse, true))
                     {
+                        bestDist = d;
                         best = casket;
                     }
                 }
@@ -119,18 +141,21 @@ namespace ShamblerVariants
             {
                 return null;
             }
+            IntVec3 at = p.Position;
             Pawn best = null;
             float bestDist = cast.searchRadius * cast.searchRadius;
+            float d;
             if (cast.targetWoundedShamblers)
             {
                 List<Pawn> kin = p.Map.mapPawns.SpawnedPawnsInFaction(p.Faction);
                 for (int i = 0; i < kin.Count; i++)
                 {
                     Pawn other = kin[i];
-                    if (other.IsShambler && other.health.hediffSet.HasHediff<Hediff_Injury>(false)
-                        && (cast.skipIfTargetHas == null || !other.health.hediffSet.HasHediff(cast.skipIfTargetHas, false))
-                        && SVScan.Closer(other.Position, p.Position, ref bestDist))
+                    if (SVScan.Within(other.Position, at, bestDist, out d) && other.IsShambler
+                        && other.health.hediffSet.HasHediff<Hediff_Injury>(false)
+                        && (cast.skipIfTargetHas == null || !other.health.hediffSet.HasHediff(cast.skipIfTargetHas, false)))
                     {
+                        bestDist = d;
                         best = other;
                     }
                 }
@@ -138,7 +163,7 @@ namespace ShamblerVariants
             if (cast.targetHostiles)
             {
                 Pawn hostile = SVScan.NearestHostile(p, cast.searchRadius, cast.skipIfTargetHas);
-                if (hostile != null && SVScan.Closer(hostile.Position, p.Position, ref bestDist))
+                if (hostile != null && SVScan.Within(hostile.Position, at, bestDist, out d))
                 {
                     best = hostile;
                 }

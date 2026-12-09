@@ -10,6 +10,8 @@ namespace ShamblerVariants
         public const float WaveCycles = 2.5f;
         public const int MaxSegments = 48;
 
+        private static readonly Vector3[] points = new Vector3[MaxSegments + 1];
+
         public static void Draw(Vector3 from, Vector3 to, Material edge, Material core, float width, float phase)
         {
             float dx = to.x - from.x;
@@ -30,13 +32,18 @@ namespace ShamblerVariants
             {
                 segments = MaxSegments;
             }
-            Vector3 prev = PointOn(from, dx, dz, nx, nz, 0f, phase);
+            for (int i = 0; i <= segments; i++)
+            {
+                points[i] = PointOn(from, dx, dz, nx, nz, (float)i / segments, phase);
+            }
             for (int i = 1; i <= segments; i++)
             {
-                Vector3 next = PointOn(from, dx, dz, nx, nz, (float)i / segments, phase);
-                GenDraw.DrawLineBetween(prev, next, edge, width);
-                GenDraw.DrawLineBetween(prev, next, core, width * 0.5f);
-                prev = next;
+                GenDraw.DrawLineBetween(points[i - 1], points[i], edge, width);
+            }
+            float coreWidth = width * 0.5f;
+            for (int i = 1; i <= segments; i++)
+            {
+                GenDraw.DrawLineBetween(points[i - 1], points[i], core, coreWidth);
             }
         }
 
